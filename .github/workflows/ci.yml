@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master # 触发工作流的分支
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Build Docker image
+        run: |
+          docker build -t weiqi1217/luya-free-api:${{ github.sha }} .
+          docker tag weiqi1217/luya-free-api:${{ github.sha }} weiqi1217/luya-free-api:latest
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v1 
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+      - name: Push Docker image to Docker Hub
+        run: |
+          docker push weiqi1217/luya-free-api:latest
+          docker push weiqi1217/luya-free-api:${{ github.sha }}
+
+
+
